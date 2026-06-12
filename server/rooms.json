@@ -1,0 +1,123 @@
+{
+  "home": {
+    "name": "home",
+    "createdBy": "system",
+    "created": 1781291131,
+    "private": true,
+    "members": [
+      "system",
+      "gaurangi00",
+      "tiya"
+    ],
+    "pending": [],
+    "displayName": "home"
+  },
+  "dm-tiya-tiya": {
+    "name": "dm-tiya-tiya",
+    "createdBy": "tiya",
+    "created": 1781291550,
+    "private": true,
+    "members": [
+      "tiya"
+    ],
+    "pending": [],
+    "displayName": "dm-tiya-tiya"
+  },
+  "dm-gaurangi2-tiya": {
+    "name": "dm-gaurangi2-tiya",
+    "createdBy": "tiya",
+    "created": 1781291554,
+    "private": true,
+    "members": [
+      "tiya",
+      "gaurangi2"
+    ],
+    "pending": [],
+    "displayName": "dm-gaurangi2-tiya"
+  },
+  "dm-gaurangi2-vanya": {
+    "name": "dm-gaurangi2-vanya",
+    "createdBy": "vanya",
+    "created": 1781291706,
+    "private": true,
+    "members": [
+      "vanya",
+      "gaurangi2",
+      "tiya"
+    ],
+    "pending": [],
+    "displayName": "dm-gaurangi2-vanya"
+  },
+  "dm-tiya-vanya": {
+    "name": "dm-tiya-vanya",
+    "createdBy": "vanya",
+    "created": 1781291734,
+    "private": true,
+    "members": [
+      "vanya",
+      "tiya"
+    ],
+    "pending": [],
+    "displayName": "dm-tiya-vanya"
+  },
+  "dm-gaurangi29-tiya": {
+    "name": "dm-gaurangi29-tiya",
+    "displayName": "tiya",
+    "createdBy": "gaurangi29",
+    "created": 1781292171,
+    "private": true,
+    "members": [
+      "gaurangi29",
+      "tiya"
+    ],
+    "pending": []
+  },
+  "abc": {
+    "name": "abc",
+    "displayName": "abc",
+    "createdBy": "gaurangi29",
+    "created": 1781292193,
+    "private": true,
+    "members": [
+      "gaurangi29"
+    ],
+    "pending": []
+  },
+  "dm-gaurangi-mumma": {
+    "name": "dm-gaurangi-mumma",
+    "displayName": "mumma",
+    "createdBy": "gaurangi",
+    "created": 1781293121,
+    "private": true,
+    "members": [
+      "gaurangi",
+      "mumma"
+    ],
+    "pending": []
+  },
+  "grp": {
+    "name": "grp",
+    "displayName": "Girlies",
+    "createdBy": "gaurangi",
+    "created": 1781293145,
+    "private": true,
+    "members": [
+      "gaurangi",
+      "tiya",
+      "vanya"
+    ],
+    "pending": []
+  },
+  "dm-gaurangi-tiya": {
+    "name": "dm-gaurangi-tiya",
+    "displayName": "tiya",
+    "createdBy": "gaurangi",
+    "created": 1781294286,
+    "private": true,
+    "members": [
+      "gaurangi",
+      "tiya"
+    ],
+    "pending": []
+  }
+}

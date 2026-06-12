@@ -1,0 +1,1393 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Haven</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #667085;
+      --line: #d7dde8;
+      --panel: #ffffff;
+      --paper: #eef2f6;
+      --soft: #f7fafc;
+      --mine: #dcf8e9;
+      --accent: #128c7e;
+      --accent-dark: #075e54;
+      --pink: #d9467c;
+      --blue: #2563eb;
+      --gold: #d97706;
+      --warning: #b45309;
+      --shadow: 0 18px 45px rgba(15, 23, 42, .12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        linear-gradient(120deg, rgba(18,140,126,.16), transparent 32%),
+        linear-gradient(250deg, rgba(37,99,235,.10), transparent 44%),
+        linear-gradient(0deg, rgba(217,70,124,.08), rgba(217,70,124,0) 42%),
+        var(--paper);
+    }
+    button, input { font: inherit; }
+    button {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      min-height: 38px;
+      padding: 0 12px;
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+      transition: background .16s ease, border-color .16s ease, color .16s ease, transform .16s ease, box-shadow .16s ease;
+    }
+    button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(15, 23, 42, .08); }
+    button.primary { background: var(--accent-dark); border-color: var(--accent-dark); color: #fff; }
+    button.primary:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); }
+    button.ghost { background: rgba(255,255,255,.62); }
+    button.icon { width: 40px; padding: 0; display: grid; place-items: center; }
+    button.danger { background: var(--pink); border-color: var(--pink); color: #fff; }
+    button:disabled { cursor: not-allowed; opacity: .55; }
+    input {
+      width: 100%;
+      min-height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 12px;
+      background: #fff;
+      color: var(--ink);
+      box-shadow: inset 0 1px 0 rgba(15, 23, 42, .02);
+    }
+    input:focus, button:focus, .profile-trigger:focus, .chat-title-trigger:focus { outline: 3px solid rgba(18,140,126,.18); outline-offset: 2px; }
+    svg { width: 20px; height: 20px; }
+    .hidden { display: none !important; }
+    .auth-shell {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+    }
+    .auth-card {
+      width: min(440px, 100%);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 26px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+    .mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent-dark), var(--pink));
+    }
+    h1 { margin: 0; font-size: 1.7rem; letter-spacing: 0; }
+    h2 { margin: 0; font-size: 1rem; letter-spacing: 0; }
+    p { margin: 4px 0 0; color: var(--muted); }
+    .field { display: grid; gap: 7px; margin-bottom: 12px; }
+    .field label { color: var(--muted); font-size: .9rem; font-weight: 700; }
+    .auth-mode {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding: 5px;
+      background: #e8edf3;
+      border-radius: 8px;
+    }
+    .mode-btn { border: 0; background: transparent; }
+    .mode-btn.active { background: #fff; box-shadow: 0 1px 3px rgba(15, 23, 42, .12); }
+    .auth-actions { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+    .auth-actions button { min-width: 118px; }
+    .error { color: #b42318; min-height: 22px; font-size: .92rem; }
+    .app {
+      height: 100vh;
+      height: 100dvh;
+      display: grid;
+      grid-template-columns: 350px minmax(0, 1fr);
+      overflow: hidden;
+      padding: 12px;
+      gap: 12px;
+    }
+    .sidebar {
+      position: relative;
+      background: rgba(255,255,255,.94);
+      border-right: 1px solid var(--line);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, .08);
+    }
+    .side-top {
+      padding: 16px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, #ffffff, #f7fafc);
+    }
+    .profile { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .profile-trigger {
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 48px;
+      padding: 3px;
+      border: 0;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .profile-trigger:hover:not(:disabled) {
+      background: #eef8f6;
+      box-shadow: none;
+      transform: none;
+    }
+    .profile-trigger:focus { outline-offset: 0; }
+    .session-actions { margin-left: auto; }
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: var(--accent-dark);
+      font-weight: 800;
+      flex: 0 0 auto;
+      overflow: hidden;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .profile-name { font-weight: 800; overflow-wrap: anywhere; }
+    .profile-meta { color: var(--muted); font-size: .82rem; overflow-wrap: anywhere; }
+    .profile-panel {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      display: grid;
+      gap: 8px;
+      align-content: start;
+      margin: 0;
+      padding: 16px;
+      border: 0;
+      border-radius: 8px;
+      background: #f8fbfd;
+      box-shadow: 18px 0 42px rgba(15, 23, 42, .18);
+      overflow-y: auto;
+    }
+    .profile-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+    .profile-panel textarea {
+      width: 100%;
+      min-height: 66px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: var(--ink);
+      font: inherit;
+    }
+    .profile-panel textarea:focus { outline: 3px solid rgba(18,140,126,.18); outline-offset: 2px; }
+    .profile-picture-row { display: flex; align-items: center; gap: 10px; }
+    .side-form { display: grid; grid-template-columns: minmax(0, 1fr) 42px; gap: 8px; }
+    .friend-form { margin-top: 10px; }
+    .wide-input { grid-column: 1 / -1; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; padding: 10px; gap: 8px; border-bottom: 1px solid var(--line); background: #fff; }
+    .tab { background: #f5f7fa; font-weight: 800; }
+    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .side-content { overflow-y: auto; min-height: 0; padding: 12px; background: #fbfcfe; }
+    .search-box { margin-bottom: 10px; }
+    .list { display: grid; gap: 7px; }
+    .row {
+      border: 0;
+      background: #fff;
+      min-height: 62px;
+      padding: 9px;
+      border-radius: 8px;
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr) auto;
+      gap: 10px;
+      text-align: left;
+      align-items: center;
+    }
+    .row:hover, .row.active { background: #eef8f6; box-shadow: inset 3px 0 0 var(--accent); }
+    .row-actions { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 7px; }
+    .row-actions button { min-height: 30px; font-size: .82rem; }
+    .row-title { font-weight: 800; overflow-wrap: anywhere; }
+    .row-meta { color: var(--muted); font-size: .84rem; margin-top: 2px; overflow-wrap: anywhere; }
+    .badge {
+      min-width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      padding: 0 7px;
+      background: #25d366;
+      color: #fff;
+      font-size: .78rem;
+      font-weight: 800;
+    }
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
+      background: #98a2b3;
+    }
+    .status-dot.online { background: #16a34a; }
+    .chat {
+      position: relative;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      min-width: 0;
+      min-height: 0;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.45), rgba(255,255,255,0)),
+        #e8eee9;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, .08);
+    }
+    .chat-head {
+      min-height: 70px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: rgba(255,255,255,.94);
+      border-bottom: 1px solid var(--line);
+    }
+    .chat-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .chat-title-trigger {
+      border: 0;
+      background: transparent;
+      min-height: 48px;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      min-width: 0;
+      cursor: pointer;
+    }
+    .chat-title-trigger:hover:not(:disabled) {
+      background: #eef8f6;
+      box-shadow: none;
+      transform: none;
+    }
+    .rename-room {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 42px;
+      gap: 8px;
+      width: 100%;
+    }
+    .add-member {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 42px;
+      gap: 8px;
+      width: 100%;
+    }
+    .room-action-row { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+    .room-panel {
+      position: absolute;
+      inset: 0 0 0 auto;
+      z-index: 8;
+      width: min(360px, 100%);
+      display: grid;
+      align-content: start;
+      gap: 10px;
+      padding: 16px;
+      background: #f8fbfd;
+      border-left: 1px solid var(--line);
+      box-shadow: -18px 0 42px rgba(15, 23, 42, .18);
+      overflow-y: auto;
+    }
+    .room-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+    .member-list {
+      display: grid;
+      gap: 7px;
+      margin-top: 4px;
+    }
+    .member-chip {
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 9px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      overflow-wrap: anywhere;
+    }
+    .messages {
+      overflow-y: auto;
+      min-height: 0;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .bubble {
+      width: min(560px, 86%);
+      border-radius: 8px;
+      padding: 11px 12px;
+      background: #fff;
+      box-shadow: 0 5px 14px rgba(15, 23, 42, .07);
+    }
+    .bubble.mine { align-self: flex-end; background: var(--mine); border: 1px solid rgba(18,140,126,.12); }
+    .bubble.other { align-self: flex-start; }
+    .bubble-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: .78rem;
+      margin-bottom: 5px;
+    }
+    .file-line { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .file-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: var(--accent);
+      flex: 0 0 auto;
+    }
+    .file-name { font-weight: 800; overflow-wrap: anywhere; }
+    .file-meta { color: var(--muted); font-size: .84rem; margin-top: 2px; }
+    .bubble-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 9px; }
+    .access-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+    audio { width: min(320px, 100%); height: 34px; }
+    .empty {
+      align-self: center;
+      margin-top: 12vh;
+      color: #475467;
+      background: rgba(255,255,255,.86);
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      padding: 18px;
+      text-align: center;
+    }
+    .composer {
+      padding: 12px;
+      background: rgba(255,255,255,.96);
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 42px 42px minmax(0, 1fr) 42px 42px;
+      gap: 8px;
+      align-items: center;
+    }
+    .message-compose { min-width: 0; display: grid; gap: 6px; }
+    .composer-status { color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
+    .meter {
+      height: 7px;
+      border-radius: 999px;
+      background: #e4e7ec;
+      overflow: hidden;
+    }
+    .meter span { display: block; height: 100%; width: 0%; background: var(--pink); }
+    @media (max-width: 840px) {
+      body { overflow: hidden; }
+      .app { grid-template-columns: 1fr; grid-template-rows: minmax(230px, 38dvh) minmax(0, 1fr); height: 100dvh; min-height: 100dvh; padding: 8px; gap: 8px; }
+      .sidebar { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); min-height: 0; }
+      .chat { min-height: 0; }
+      .messages { padding: 12px; }
+      .chat-head { align-items: flex-start; flex-direction: column; }
+      .room-panel { width: 100%; }
+      .bubble { width: min(680px, 94%); }
+      .composer { grid-template-columns: 38px 38px minmax(0, 1fr) 38px 38px; gap: 6px; }
+      button.icon { width: 38px; }
+    }
+  </style>
+</head>
+<body>
+  <section class="auth-shell" id="authView">
+    <form class="auth-card" id="authForm">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>Haven</h1>
+          <p>Sign in or create your local Wi-Fi account.</p>
+        </div>
+      </div>
+      <div class="field">
+        <label for="usernameInput">Username</label>
+        <input id="usernameInput" autocomplete="username" required placeholder="example: rahul">
+      </div>
+      <div class="field">
+        <label for="passwordInput">Password</label>
+        <input id="passwordInput" type="password" autocomplete="current-password" required placeholder="your password">
+      </div>
+      <div class="auth-mode" aria-label="Account action">
+        <button class="mode-btn active" id="loginMode" type="button">Login</button>
+        <button class="mode-btn" id="registerMode" type="button">Register</button>
+      </div>
+      <div class="error" id="authError"></div>
+      <div class="auth-actions">
+        <button class="primary" id="authSubmit" type="submit">Login</button>
+        <p id="authHint">Use an existing username and password.</p>
+      </div>
+    </form>
+  </section>
+
+  <section class="app hidden" id="appView">
+    <aside class="sidebar">
+      <div class="side-top">
+        <div class="profile">
+          <div class="profile-trigger" id="profileBtn" role="button" tabindex="0" title="Open profile">
+            <div class="avatar" id="meAvatar"></div>
+            <div>
+              <div class="profile-name" id="meName"></div>
+              <div class="profile-meta" id="meAbout"></div>
+            </div>
+          </div>
+          <button class="icon ghost session-actions" id="logoutBtn" type="button" title="Log out">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="M16 17l5-5-5-5"></path><path d="M21 12H9"></path></svg>
+          </button>
+        </div>
+        <form class="profile-panel hidden" id="profileForm">
+          <div class="profile-panel-head">
+            <div>
+              <h2>Profile</h2>
+              <p>Update your name, status, and photo.</p>
+            </div>
+            <button class="icon ghost" id="profileCloseBtn" type="button" title="Close profile">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18"></path><path d="M6 6l12 12"></path></svg>
+            </button>
+          </div>
+          <div class="profile-picture-row">
+            <div class="avatar" id="profilePicPreview"></div>
+            <input id="profilePicInput" type="file" accept="image/*" hidden>
+            <button type="button" id="profilePicBtn">Profile photo</button>
+          </div>
+          <input id="displayNameInput" maxlength="48" placeholder="display name" autocomplete="name">
+          <textarea id="aboutInput" maxlength="140" placeholder="status"></textarea>
+          <button class="primary" type="submit">Save profile</button>
+        </form>
+        <form class="side-form" id="friendForm">
+          <input id="friendInput" placeholder="add friend by user ID" autocomplete="off">
+          <button class="primary icon" type="submit" title="Add friend">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M19 8v6"></path><path d="M22 11h-6"></path></svg>
+          </button>
+        </form>
+        <form class="side-form friend-form" id="roomForm">
+          <input id="roomInput" placeholder="new group name" autocomplete="off">
+          <button class="primary icon" type="submit" title="Create group">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+          </button>
+          <input class="wide-input" id="roomMembersInput" placeholder="add members by username, comma separated" autocomplete="off">
+        </form>
+      </div>
+      <div class="tabs">
+        <button class="tab active" id="roomsTab" type="button">Rooms</button>
+        <button class="tab" id="peopleTab" type="button">Friends</button>
+      </div>
+      <div class="side-content">
+        <input class="search-box" id="searchInput" placeholder="search rooms or friends">
+        <div class="list" id="sideList"></div>
+      </div>
+    </aside>
+
+    <main class="chat">
+      <header class="chat-head">
+        <div class="chat-title-trigger" id="roomProfileBtn" role="button" tabindex="0" title="Open chat details">
+          <div class="avatar" id="roomAvatar">#</div>
+          <div>
+            <h2 id="roomTitle">Chats</h2>
+            <p id="roomMeta">Shared files and audio notes</p>
+          </div>
+        </div>
+      </header>
+      <aside class="room-panel hidden" id="roomPanel">
+        <div class="room-panel-head">
+          <div>
+            <h2 id="roomPanelTitle">Chat details</h2>
+            <p id="roomPanelMeta">Members and settings</p>
+          </div>
+          <button class="icon ghost" id="roomPanelCloseBtn" type="button" title="Close chat details">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18"></path><path d="M6 6l12 12"></path></svg>
+          </button>
+        </div>
+        <div class="profile-picture-row">
+          <div class="avatar" id="roomPicPreview">#</div>
+          <input id="roomPicInput" type="file" accept="image/*" hidden>
+          <button type="button" id="roomPicBtn">Group photo</button>
+        </div>
+        <form class="rename-room hidden" id="renameRoomForm">
+          <input id="renameRoomInput" autocomplete="off" maxlength="64" placeholder="chat name">
+          <button class="primary icon" type="submit" title="Rename chat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path></svg>
+          </button>
+        </form>
+        <form class="add-member hidden" id="addMemberForm">
+          <input id="addMemberInput" autocomplete="off" maxlength="32" placeholder="add member username">
+          <button class="primary icon" type="submit" title="Add member">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M19 8v6"></path><path d="M22 11h-6"></path></svg>
+          </button>
+        </form>
+        <div class="member-list" id="roomMembersList"></div>
+        <div class="room-action-row">
+          <button class="danger hidden" id="deleteRoomBtn" type="button">Delete group</button>
+        </div>
+      </aside>
+      <section class="messages" id="messages"></section>
+      <form class="composer" id="composerForm">
+        <input id="fileInput" type="file" multiple hidden>
+        <input id="audioInput" type="file" accept="audio/*" capture hidden>
+        <button class="icon" id="pickFiles" type="button" title="Attach files">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+        </button>
+        <button class="icon danger" id="recordBtn" type="button" title="Record audio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><path d="M12 19v3"></path></svg>
+        </button>
+        <div class="message-compose">
+          <input id="messageInput" autocomplete="off" maxlength="2000" placeholder="type a message">
+          <div class="composer-status" id="statusText">Send text, attach files, or record a voice note.</div>
+          <div class="meter"><span id="meterFill"></span></div>
+        </div>
+        <button class="primary icon" id="sendText" type="submit" title="Send message">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"></path><path d="M22 2l-7 20-4-9-9-4 20-7z"></path></svg>
+        </button>
+        <button class="primary icon" id="copyLink" type="button" title="Copy invite">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+        </button>
+      </form>
+    </main>
+  </section>
+
+  <script>
+    const authView = document.getElementById('authView');
+    const appView = document.getElementById('appView');
+    const authForm = document.getElementById('authForm');
+    const usernameInput = document.getElementById('usernameInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const loginMode = document.getElementById('loginMode');
+    const registerMode = document.getElementById('registerMode');
+    const authSubmit = document.getElementById('authSubmit');
+    const authHint = document.getElementById('authHint');
+    const authError = document.getElementById('authError');
+    const meAvatar = document.getElementById('meAvatar');
+    const meName = document.getElementById('meName');
+    const meAbout = document.getElementById('meAbout');
+    const profileBtn = document.getElementById('profileBtn');
+    const profileForm = document.getElementById('profileForm');
+    const profileCloseBtn = document.getElementById('profileCloseBtn');
+    const profilePicPreview = document.getElementById('profilePicPreview');
+    const profilePicInput = document.getElementById('profilePicInput');
+    const profilePicBtn = document.getElementById('profilePicBtn');
+    const displayNameInput = document.getElementById('displayNameInput');
+    const aboutInput = document.getElementById('aboutInput');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const friendForm = document.getElementById('friendForm');
+    const friendInput = document.getElementById('friendInput');
+    const roomForm = document.getElementById('roomForm');
+    const roomInput = document.getElementById('roomInput');
+    const roomMembersInput = document.getElementById('roomMembersInput');
+    const roomsTab = document.getElementById('roomsTab');
+    const peopleTab = document.getElementById('peopleTab');
+    const searchInput = document.getElementById('searchInput');
+    const sideList = document.getElementById('sideList');
+    const roomAvatar = document.getElementById('roomAvatar');
+    const roomProfileBtn = document.getElementById('roomProfileBtn');
+    const roomTitle = document.getElementById('roomTitle');
+    const roomMeta = document.getElementById('roomMeta');
+    const roomPanel = document.getElementById('roomPanel');
+    const roomPanelCloseBtn = document.getElementById('roomPanelCloseBtn');
+    const roomPanelTitle = document.getElementById('roomPanelTitle');
+    const roomPanelMeta = document.getElementById('roomPanelMeta');
+    const roomMembersList = document.getElementById('roomMembersList');
+    const roomPicPreview = document.getElementById('roomPicPreview');
+    const roomPicInput = document.getElementById('roomPicInput');
+    const roomPicBtn = document.getElementById('roomPicBtn');
+    const renameRoomForm = document.getElementById('renameRoomForm');
+    const renameRoomInput = document.getElementById('renameRoomInput');
+    const addMemberForm = document.getElementById('addMemberForm');
+    const addMemberInput = document.getElementById('addMemberInput');
+    const deleteRoomBtn = document.getElementById('deleteRoomBtn');
+    const messages = document.getElementById('messages');
+    const composerForm = document.getElementById('composerForm');
+    const messageInput = document.getElementById('messageInput');
+    const fileInput = document.getElementById('fileInput');
+    const audioInput = document.getElementById('audioInput');
+    const pickFiles = document.getElementById('pickFiles');
+    const copyLink = document.getElementById('copyLink');
+    const recordBtn = document.getElementById('recordBtn');
+    const statusText = document.getElementById('statusText');
+    const meterFill = document.getElementById('meterFill');
+
+    let token = localStorage.getItem('lanToken') || '';
+    let username = localStorage.getItem('lanUsername') || '';
+    let activeRoom = location.pathname.match(/^\/room\/([^/]+)/)?.[1] ? cleanRoom(location.pathname.match(/^\/room\/([^/]+)/)?.[1]) : '';
+    let activeTab = 'rooms';
+    let authMode = 'login';
+    let activeAccess = { allowed: true, private: false, isOwner: false, requests: [] };
+    let me = null;
+    let rooms = [];
+    let friends = [];
+    let recorder = null;
+    let stream = null;
+    let chunks = [];
+    let meterTimer = null;
+    let refreshTimer = null;
+    let roomReadState = JSON.parse(localStorage.getItem('lanRoomReadState') || '{}');
+    let profileAvatarData = '';
+    let roomAvatarData = '';
+
+    function headers(extra = {}) {
+      return { ...extra, 'X-Session-Token': token };
+    }
+
+    function cleanRoom(value) {
+      return (value || 'home').trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'home';
+    }
+
+    function roomDisplayName(room) {
+      if (room?.name?.startsWith('dm-')) {
+        const members = room.members && room.members.length
+          ? room.members
+          : room.name.slice(3).split('-').map(cleanRoom);
+        const other = members.find(member => member !== username) || members[0];
+        const profile = friends.find(friend => friend.username === other);
+        return profile?.displayName || other || room?.displayName || room?.name || 'Chat';
+      }
+      return room?.displayName || room?.name || activeRoom || 'Chats';
+    }
+
+    function roomMemberNames() {
+      return (roomMembersInput.value || '')
+        .split(',')
+        .map(name => name.trim().toLowerCase())
+        .filter(Boolean);
+    }
+
+    function senderName(item) {
+      if (!item) return 'unknown';
+      if (item.owner === username) return me?.displayName || username;
+      return item.ownerDisplayName || item.owner || 'unknown';
+    }
+
+    function unreadFor(room) {
+      if (!room.lastActivity || room.name === activeRoom) return 0;
+      if (room.lastMessage && room.lastMessage.owner === username) return 0;
+      return room.lastActivity > (roomReadState[room.name] || 0) ? 1 : 0;
+    }
+
+    function markRoomRead(roomName, items = []) {
+      const latest = items.reduce((max, item) => Math.max(max, item.created || item.modified || 0), 0);
+      const room = rooms.find(item => item.name === roomName);
+      const activity = Math.max(latest, room?.lastActivity || 0);
+      if (!activity) return;
+      roomReadState[roomName] = activity;
+      localStorage.setItem('lanRoomReadState', JSON.stringify(roomReadState));
+      renderSideList();
+    }
+
+    function initials(value) {
+      return (value || '?').slice(0, 2).toUpperCase();
+    }
+
+    function avatarHtml(profile, fallback) {
+      if (profile?.avatar) return `<img src="${profile.avatar}" alt="">`;
+      return escapeHtml(initials(fallback || profile?.displayName || profile?.username));
+    }
+
+    function renderAvatar(element, label, avatar) {
+      element.innerHTML = avatar ? `<img src="${avatar}" alt="">` : escapeHtml(initials(label));
+    }
+
+    function roomAvatarHtml(room) {
+      if (room?.avatar) return `<img src="${room.avatar}" alt="">`;
+      return room?.private ? 'P' : '#';
+    }
+
+    function escapeHtml(value) {
+      return String(value || '').replace(/[&<>"']/g, char => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'}[char]));
+    }
+
+    function formatSize(bytes) {
+      const units = ['B', 'KB', 'MB', 'GB'];
+      let size = bytes;
+      let unit = 0;
+      while (size >= 1024 && unit < units.length - 1) {
+        size /= 1024;
+        unit++;
+      }
+      return `${size.toFixed(size >= 10 || unit === 0 ? 0 : 1)} ${units[unit]}`;
+    }
+
+    function iconFor(file) {
+      if (file.isAudio) return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>';
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path></svg>';
+    }
+
+    async function api(path, options = {}) {
+      const response = await fetch(path, {
+        ...options,
+        headers: headers(options.headers || {})
+      });
+      if (response.status === 401) {
+        logout();
+        throw new Error('Please sign in again.');
+      }
+      const text = await response.text();
+      const payload = text ? JSON.parse(text) : {};
+      if (!response.ok) throw new Error(payload.error || 'Request failed.');
+      return payload;
+    }
+
+    function logout() {
+      if (token) {
+        fetch('/api/logout', { method: 'POST', headers: headers() }).catch(() => {});
+      }
+      token = '';
+      username = '';
+      activeRoom = '';
+      localStorage.removeItem('lanToken');
+      localStorage.removeItem('lanUsername');
+      authView.classList.remove('hidden');
+      appView.classList.add('hidden');
+      clearInterval(refreshTimer);
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const isLogin = mode === 'login';
+      loginMode.classList.toggle('active', isLogin);
+      registerMode.classList.toggle('active', !isLogin);
+      authSubmit.textContent = isLogin ? 'Login' : 'Register';
+      passwordInput.autocomplete = isLogin ? 'current-password' : 'new-password';
+      authHint.textContent = isLogin ? 'Use an existing username and password.' : 'Create a new local Wi-Fi account.';
+      authError.textContent = '';
+    }
+
+    async function login(event) {
+      event.preventDefault();
+      authError.textContent = '';
+      authSubmit.disabled = true;
+      const response = await fetch('/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: usernameInput.value, password: passwordInput.value, mode: authMode })
+      });
+      const payload = await response.json();
+      authSubmit.disabled = false;
+      if (!response.ok) {
+        authError.textContent = payload.error || 'Could not sign in.';
+        return;
+      }
+      token = payload.token;
+      username = payload.username;
+      localStorage.setItem('lanToken', token);
+      localStorage.setItem('lanUsername', username);
+      if (authMode === 'register') {
+        activeRoom = '';
+        history.replaceState(null, '', '/');
+      }
+      startApp();
+    }
+
+    async function startApp() {
+      authView.classList.add('hidden');
+      appView.classList.remove('hidden');
+      await Promise.all([loadProfile(), loadRooms(), loadFriends()]);
+      if (activeRoom) {
+        await openRoom(activeRoom);
+      } else {
+        showWelcome();
+      }
+      clearInterval(refreshTimer);
+      refreshTimer = setInterval(() => {
+        if (activeRoom) refreshAccess();
+        loadRooms();
+        loadFriends();
+      }, 3500);
+    }
+
+    async function loadProfile() {
+      me = await api('/api/me');
+      meName.textContent = me.displayName || me.username;
+      meAbout.textContent = me.status || me.about || 'Available';
+      profileAvatarData = me.avatar || '';
+      renderAvatar(meAvatar, me.displayName || me.username, profileAvatarData);
+      renderAvatar(profilePicPreview, me.displayName || me.username, profileAvatarData);
+      displayNameInput.value = me.displayName || me.username;
+      aboutInput.value = me.status || me.about || '';
+    }
+
+    async function loadRooms() {
+      rooms = await api('/api/rooms');
+      if (activeRoom) {
+        const current = rooms.find(room => room.name === activeRoom);
+        if (current) {
+          roomTitle.textContent = roomDisplayName(current);
+          renameRoomInput.value = roomDisplayName(current);
+        }
+      }
+      renderSideList();
+    }
+
+    async function loadFriends() {
+      const q = encodeURIComponent(searchInput.value || '');
+      friends = await api(`/api/friends?q=${q}`);
+      renderSideList();
+    }
+
+    function showWelcome() {
+      history.replaceState(null, '', '/');
+      activeRoom = '';
+      activeAccess = { allowed: false, private: false, isOwner: false, requests: [] };
+      roomTitle.textContent = 'Chats';
+      roomAvatar.textContent = initials(username);
+      roomMeta.textContent = 'Add a friend by user ID or create a room to begin.';
+      composerForm.classList.add('hidden');
+      renameRoomForm.classList.add('hidden');
+      addMemberForm.classList.add('hidden');
+      closeRoomPanel();
+      deleteRoomBtn.classList.add('hidden');
+      messages.innerHTML = '<div class="empty">No chat selected. Add a friend by user ID, then open their private chat.</div>';
+      renderSideList();
+    }
+
+    async function refreshAccess() {
+      try {
+        activeAccess = await api(`/api/rooms/${encodeURIComponent(activeRoom)}/access`);
+        renderAccessState();
+        if (activeAccess.allowed) loadMessages();
+      } catch (error) {
+        if (activeAccess.allowed) loadMessages();
+      }
+    }
+
+    async function createRoom(event) {
+      event.preventDefault();
+      const rawName = roomInput.value.trim();
+      if (!rawName) return;
+      const name = cleanRoom(rawName);
+      const payload = await api('/api/rooms', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, displayName: rawName, private: true, members: roomMemberNames() })
+      });
+      roomInput.value = '';
+      roomMembersInput.value = '';
+      await loadRooms();
+      openRoom(payload.name);
+    }
+
+    async function saveProfile(event) {
+      event.preventDefault();
+      try {
+        me = await api('/api/me', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ displayName: displayNameInput.value, status: aboutInput.value, avatar: profileAvatarData })
+        });
+        meName.textContent = me.displayName || me.username;
+        meAbout.textContent = me.status || me.about || 'Available';
+        profileAvatarData = me.avatar || profileAvatarData;
+        renderAvatar(meAvatar, me.displayName || me.username, profileAvatarData);
+        renderAvatar(profilePicPreview, me.displayName || me.username, profileAvatarData);
+        closeProfilePanel();
+        statusText.textContent = 'Profile updated.';
+      } catch (error) {
+        statusText.textContent = error.message || 'Could not update profile.';
+      }
+    }
+
+    function chooseProfilePicture(file) {
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        statusText.textContent = 'Choose an image for your profile photo.';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const image = new Image();
+        image.onload = () => {
+          const size = 256;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const context = canvas.getContext('2d');
+          const side = Math.min(image.width, image.height);
+          const sx = (image.width - side) / 2;
+          const sy = (image.height - side) / 2;
+          context.drawImage(image, sx, sy, side, side, 0, 0, size, size);
+          profileAvatarData = canvas.toDataURL('image/jpeg', 0.82);
+          renderAvatar(profilePicPreview, displayNameInput.value || username, profileAvatarData);
+          renderAvatar(meAvatar, displayNameInput.value || username, profileAvatarData);
+          statusText.textContent = 'Profile photo ready. Save profile to keep it.';
+        };
+        image.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function chooseRoomPicture(file) {
+      if (!file || !activeRoom) return;
+      if (!file.type.startsWith('image/')) {
+        statusText.textContent = 'Choose an image for the group photo.';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const image = new Image();
+        image.onload = async () => {
+          const size = 256;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const context = canvas.getContext('2d');
+          const side = Math.min(image.width, image.height);
+          const sx = (image.width - side) / 2;
+          const sy = (image.height - side) / 2;
+          context.drawImage(image, sx, sy, side, side, 0, 0, size, size);
+          roomAvatarData = canvas.toDataURL('image/jpeg', 0.82);
+          try {
+            const updated = await api(`/api/rooms/${encodeURIComponent(activeRoom)}/profile`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ avatar: roomAvatarData })
+            });
+            activeAccess.avatar = updated.avatar || roomAvatarData;
+            renderAvatar(roomAvatar, roomTitle.textContent, activeAccess.avatar);
+            renderAvatar(roomPicPreview, roomTitle.textContent, activeAccess.avatar);
+            statusText.textContent = 'Group photo updated.';
+            await loadRooms();
+            renderRoomPanel();
+          } catch (error) {
+            statusText.textContent = error.message || 'Could not update group photo.';
+          } finally {
+            roomPicInput.value = '';
+          }
+        };
+        image.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function addFriend(event) {
+      event.preventDefault();
+      const friend = friendInput.value.trim().toLowerCase();
+      if (!friend) return;
+      try {
+        await api('/api/friends', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: friend })
+        });
+        friendInput.value = '';
+        switchTab('people');
+        await loadFriends();
+        statusText.textContent = `${friend} added to friends.`;
+        if (!activeRoom) {
+          messages.innerHTML = `<div class="empty">${escapeHtml(friend)} added. Open them from Friends to start a private chat.</div>`;
+        }
+      } catch (error) {
+        statusText.textContent = error.message || 'Could not add friend.';
+        if (!activeRoom) {
+          messages.innerHTML = `<div class="empty">${escapeHtml(error.message || 'Could not add friend.')}</div>`;
+        }
+      }
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      roomsTab.classList.toggle('active', tab === 'rooms');
+      peopleTab.classList.toggle('active', tab === 'people');
+      renderSideList();
+    }
+
+    function openProfilePanel() {
+      profileForm.classList.remove('hidden');
+      displayNameInput.focus();
+    }
+
+    function closeProfilePanel() {
+      profileForm.classList.add('hidden');
+    }
+
+    function openRoomPanel() {
+      if (!activeRoom || !activeAccess.allowed) return;
+      renderRoomPanel();
+      roomPanel.classList.remove('hidden');
+      addMemberInput.focus();
+    }
+
+    function closeRoomPanel() {
+      roomPanel.classList.add('hidden');
+    }
+
+    function openOnKeyboard(event, callback) {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      callback();
+    }
+
+    function renderRoomPanel() {
+      const current = rooms.find(room => room.name === activeRoom);
+      const label = activeAccess.displayName || (current ? roomDisplayName(current) : activeRoom) || 'Chat details';
+      const members = activeAccess.members || current?.members || [];
+      const avatar = activeAccess.avatar || current?.avatar || roomAvatarData;
+      roomPanelTitle.textContent = label;
+      roomPanelMeta.textContent = members.length ? `${members.length} member chat` : 'Members and settings';
+      renderAvatar(roomPicPreview, label, avatar);
+      roomMembersList.innerHTML = members.length
+        ? members.map(member => `<div class="member-chip"><span class="status-dot"></span>${escapeHtml(member)}</div>`).join('')
+        : '<div class="empty">No members listed yet.</div>';
+    }
+
+    function renderSideList() {
+      const q = (searchInput.value || '').toLowerCase();
+      if (activeTab === 'people') {
+        const rows = friends
+          .filter(user => user.username.includes(q) || (user.displayName || '').toLowerCase().includes(q))
+          .map(user => `<button class="row" type="button" data-user="${escapeHtml(user.username)}">
+            <div class="avatar">${avatarHtml(user, user.displayName || user.username)}</div>
+            <div><div class="row-title">${escapeHtml(user.displayName || user.username)}</div><div class="row-meta"><span class="status-dot ${user.online ? 'online' : ''}"></span>${escapeHtml(user.username)} &middot; ${escapeHtml(user.status || user.about || 'Available')}</div></div>
+            <span></span>
+          </button>`);
+        sideList.innerHTML = rows.join('') || '<div class="empty">No friends yet. Add someone by their user ID above.</div>';
+        return;
+      }
+
+      const rows = rooms
+        .filter(room => room.name.includes(q) || roomDisplayName(room).toLowerCase().includes(q))
+        .map(room => {
+          const unread = unreadFor(room);
+          const preview = room.lastMessage ? `${senderName(room.lastMessage)}: ${room.lastMessage.preview}` : `group &middot; created by ${room.createdBy || 'system'}`;
+          return `<button class="row ${room.name === activeRoom ? 'active' : ''}" type="button" data-room="${escapeHtml(room.name)}">
+          <div class="avatar">${roomAvatarHtml(room)}</div>
+          <div><div class="row-title">${escapeHtml(roomDisplayName(room))}</div><div class="row-meta">${escapeHtml(preview)}</div></div>
+          ${unread ? '<span class="badge" title="New message">1</span>' : '<span></span>'}
+        </button>`;
+        });
+      sideList.innerHTML = rows.join('') || '<div class="empty">No rooms yet. Create one or open a friend chat.</div>';
+    }
+
+    async function openRoom(name) {
+      activeRoom = cleanRoom(name);
+      const current = rooms.find(room => room.name === activeRoom);
+      history.replaceState(null, '', `/room/${encodeURIComponent(activeRoom)}`);
+      roomTitle.textContent = current ? roomDisplayName(current) : activeRoom;
+      renameRoomInput.value = current ? roomDisplayName(current) : activeRoom;
+      roomAvatarData = current?.avatar || '';
+      renderAvatar(roomAvatar, current ? roomDisplayName(current) : activeRoom, roomAvatarData);
+      roomMeta.textContent = 'Checking room access...';
+      renderSideList();
+      try {
+        activeAccess = await api(`/api/rooms/${encodeURIComponent(activeRoom)}/access`);
+      } catch (error) {
+        activeAccess = { allowed: false, private: true, isOwner: false, pending: false, requests: [] };
+      }
+      if (activeAccess.displayName) {
+        const label = roomDisplayName({ ...current, ...activeAccess });
+        roomTitle.textContent = label;
+        renameRoomInput.value = label;
+      }
+      roomAvatarData = activeAccess.avatar || current?.avatar || '';
+      renderAvatar(roomAvatar, roomTitle.textContent, roomAvatarData);
+      renderAccessState();
+      if (activeAccess.allowed) await loadMessages();
+    }
+
+    function renderAccessState() {
+      const locked = !activeAccess.allowed;
+      composerForm.classList.toggle('hidden', locked);
+      renameRoomForm.classList.toggle('hidden', locked);
+      addMemberForm.classList.toggle('hidden', locked);
+      deleteRoomBtn.classList.toggle('hidden', !activeAccess.isOwner);
+      renderAvatar(roomAvatar, roomTitle.textContent, activeAccess.avatar || roomAvatarData);
+      roomMeta.textContent = activeAccess.members?.length ? `${activeAccess.members.length} member chat` : 'Member-only group';
+      renderRoomPanel();
+      if (locked) {
+        closeRoomPanel();
+        const label = activeAccess.exists === false ? 'This room does not exist yet.' : 'You are not a member of this group.';
+        messages.innerHTML = `<div class="empty">${label}</div>`;
+        return;
+      }
+      statusText.textContent = 'Send text, attach files, or record a voice note.';
+    }
+
+    function directRoomFor(otherUser) {
+      return `dm-${[username, otherUser].sort().join('-')}`;
+    }
+
+    async function openUserRoom(otherUser) {
+      const roomName = directRoomFor(otherUser);
+      await api('/api/rooms', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: roomName, displayName: otherUser, private: true, members: [username, otherUser] })
+      });
+      await loadRooms();
+      openRoom(roomName);
+    }
+
+    async function renameRoom(event) {
+      event.preventDefault();
+      const displayName = renameRoomInput.value.trim();
+      if (!activeRoom || !displayName) return;
+      try {
+        const renamed = await api(`/api/rooms/${encodeURIComponent(activeRoom)}/rename`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ displayName })
+        });
+        roomTitle.textContent = renamed.displayName || activeRoom;
+        statusText.textContent = 'Chat name updated.';
+        await loadRooms();
+      } catch (error) {
+        statusText.textContent = error.message || 'Could not rename this chat.';
+      }
+    }
+
+    async function addMemberToRoom(event) {
+      event.preventDefault();
+      const member = addMemberInput.value.trim().toLowerCase();
+      if (!activeRoom || !member) return;
+      try {
+        const payload = await api(`/api/rooms/${encodeURIComponent(activeRoom)}/members`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: member })
+        });
+        activeAccess.members = payload.members || activeAccess.members || [];
+        addMemberInput.value = '';
+        statusText.textContent = `${member} added to this chat.`;
+        renderRoomPanel();
+        await loadRooms();
+        await refreshAccess();
+      } catch (error) {
+        statusText.textContent = error.message || 'Could not add this member.';
+      }
+    }
+
+    async function deleteActiveRoom() {
+      if (!activeRoom) return;
+      if (!confirm(`Delete group "${roomTitle.textContent || activeRoom}" and all its messages/files?`)) return;
+      try {
+        await api(`/api/rooms/${encodeURIComponent(activeRoom)}`, { method: 'DELETE' });
+        statusText.textContent = 'Room deleted.';
+        activeRoom = '';
+        await loadRooms();
+        showWelcome();
+      } catch (error) {
+        statusText.textContent = error.message || 'Could not delete this room.';
+      }
+    }
+
+    async function loadMessages() {
+      if (!activeAccess.allowed) return;
+      const shouldStickToBottom = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 80;
+      let items = [];
+      try {
+        items = await api(`/api/rooms/${encodeURIComponent(activeRoom)}/messages`);
+      } catch (error) {
+        activeAccess.allowed = false;
+        renderAccessState();
+        return;
+      }
+      if (!items.length) {
+        messages.innerHTML = '<div class="empty">No messages here yet. Send text, attach a file, or record a voice note.</div>';
+        markRoomRead(activeRoom, items);
+        return;
+      }
+      messages.innerHTML = items.map(item => {
+        const mine = item.owner === username;
+        const ownerLabel = senderName(item);
+        const when = new Date((item.created || item.modified) * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        if (item.type === 'text') {
+          return `<article class="bubble ${mine ? 'mine' : 'other'}">
+            <div class="bubble-head"><span>${escapeHtml(ownerLabel)}</span><span>${when}</span></div>
+            <div>${escapeHtml(item.text).replace(/\n/g, '<br>')}</div>
+          </article>`;
+        }
+        const href = `/api/rooms/${encodeURIComponent(activeRoom)}/files/${encodeURIComponent(item.name)}`;
+        const audio = item.isAudio ? `<audio controls preload="none" src="${href}?token=${encodeURIComponent(token)}"></audio>` : '';
+        return `<article class="bubble ${mine ? 'mine' : 'other'}">
+          <div class="bubble-head"><span>${escapeHtml(ownerLabel)}</span><span>${when}</span></div>
+          <div class="file-line">
+            <div class="file-icon" aria-hidden="true">${iconFor(item)}</div>
+            <div><div class="file-name">${escapeHtml(item.name)}</div><div class="file-meta">${formatSize(item.size)}</div></div>
+          </div>
+          <div class="bubble-actions">${audio}<a href="${href}?token=${encodeURIComponent(token)}" download><button type="button">Download</button></a></div>
+        </article>`;
+      }).join('');
+      markRoomRead(activeRoom, items);
+      if (shouldStickToBottom) messages.scrollTop = messages.scrollHeight;
+    }
+
+    async function sendTextMessage(event) {
+      event.preventDefault();
+      const text = messageInput.value.trim();
+      if (!text) return;
+      messageInput.disabled = true;
+      try {
+        await api(`/api/rooms/${encodeURIComponent(activeRoom)}/messages`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text })
+        });
+        messageInput.value = '';
+        statusText.textContent = 'Message sent.';
+        await loadMessages();
+      } catch (error) {
+        statusText.textContent = 'Message could not be sent.';
+      } finally {
+        messageInput.disabled = false;
+        messageInput.focus();
+      }
+    }
+
+    async function uploadFiles(files) {
+      if (!files.length) return;
+      const data = new FormData();
+      for (const file of files) data.append('files', file, file.name);
+      statusText.textContent = 'Uploading...';
+      await api(`/api/rooms/${encodeURIComponent(activeRoom)}/upload`, { method: 'POST', body: data });
+      statusText.textContent = 'Shared in room.';
+      fileInput.value = '';
+      audioInput.value = '';
+      await loadMessages();
+    }
+
+    async function toggleRecording() {
+      if (recorder && recorder.state === 'recording') {
+        recorder.stop();
+        recordBtn.classList.remove('primary');
+        recordBtn.classList.add('danger');
+        statusText.textContent = 'Saving voice note...';
+        clearInterval(meterTimer);
+        meterFill.style.width = '0%';
+        stream.getTracks().forEach(track => track.stop());
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+        statusText.textContent = 'Opening device audio recorder...';
+        audioInput.click();
+        return;
+      }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        chunks = [];
+        recorder = new MediaRecorder(stream);
+        recorder.ondataavailable = event => event.data.size && chunks.push(event.data);
+        recorder.onstop = uploadRecording;
+        recorder.start();
+        recordBtn.classList.add('primary');
+        recordBtn.classList.remove('danger');
+        statusText.textContent = 'Recording. Tap mic again to stop.';
+        startMeter(stream);
+      } catch (error) {
+        statusText.textContent = 'Opening device audio recorder...';
+        audioInput.click();
+      }
+    }
+
+    async function uploadRecording() {
+      const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
+      const extension = blob.type.includes('mp4') ? 'm4a' : 'webm';
+      const filename = `voice-${username}-${new Date().toISOString().replace(/[:.]/g, '-')}.${extension}`;
+      const data = new FormData();
+      data.append('files', blob, filename);
+      try {
+        await api(`/api/rooms/${encodeURIComponent(activeRoom)}/upload`, { method: 'POST', body: data });
+        statusText.textContent = 'Voice note sent.';
+        await loadMessages();
+      } catch (error) {
+        statusText.textContent = 'Voice note upload failed.';
+      }
+    }
+
+    function startMeter(activeStream) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      const context = new AudioContext();
+      const analyser = context.createAnalyser();
+      context.createMediaStreamSource(activeStream).connect(analyser);
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      meterTimer = setInterval(() => {
+        analyser.getByteFrequencyData(data);
+        const level = data.reduce((sum, value) => sum + value, 0) / data.length;
+        meterFill.style.width = `${Math.min(100, level * 1.8)}%`;
+      }, 90);
+    }
+
+    authForm.addEventListener('submit', login);
+    profileBtn.addEventListener('click', openProfilePanel);
+    profileBtn.addEventListener('keydown', event => openOnKeyboard(event, openProfilePanel));
+    profileCloseBtn.addEventListener('click', closeProfilePanel);
+    profilePicBtn.addEventListener('click', () => profilePicInput.click());
+    profilePicInput.addEventListener('change', event => chooseProfilePicture(event.target.files[0]));
+    profileForm.addEventListener('submit', saveProfile);
+    friendForm.addEventListener('submit', addFriend);
+    composerForm.addEventListener('submit', sendTextMessage);
+    renameRoomForm.addEventListener('submit', renameRoom);
+    addMemberForm.addEventListener('submit', addMemberToRoom);
+    roomPicBtn.addEventListener('click', () => roomPicInput.click());
+    roomPicInput.addEventListener('change', event => chooseRoomPicture(event.target.files[0]));
+    roomProfileBtn.addEventListener('click', openRoomPanel);
+    roomProfileBtn.addEventListener('keydown', event => openOnKeyboard(event, openRoomPanel));
+    roomPanelCloseBtn.addEventListener('click', closeRoomPanel);
+    deleteRoomBtn.addEventListener('click', deleteActiveRoom);
+    loginMode.addEventListener('click', () => setAuthMode('login'));
+    registerMode.addEventListener('click', () => setAuthMode('register'));
+    logoutBtn.addEventListener('click', logout);
+    roomForm.addEventListener('submit', createRoom);
+    roomsTab.addEventListener('click', () => switchTab('rooms'));
+    peopleTab.addEventListener('click', () => switchTab('people'));
+    searchInput.addEventListener('input', () => activeTab === 'people' ? loadFriends() : renderSideList());
+    sideList.addEventListener('click', event => {
+      const roomButton = event.target.closest('[data-room]');
+      if (roomButton) openRoom(roomButton.dataset.room);
+      const userButton = event.target.closest('[data-user]');
+      if (userButton) openUserRoom(userButton.dataset.user);
+    });
+    pickFiles.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', event => uploadFiles([...event.target.files]));
+    audioInput.addEventListener('change', event => uploadFiles([...event.target.files]));
+    recordBtn.addEventListener('click', toggleRecording);
+    copyLink.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(location.href);
+      statusText.textContent = 'Invite copied.';
+    });
+
+    if (token && username) startApp();
+  </script>
+</body>
+</html>
+

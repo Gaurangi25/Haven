@@ -1,0 +1,16 @@
+{
+  "gaurangi29": [
+    "tiya"
+  ],
+  "tiya": [
+    "gaurangi",
+    "gaurangi29"
+  ],
+  "mumma": [
+    "gaurangi"
+  ],
+  "gaurangi": [
+    "mumma",
+    "tiya"
+  ]
+}
